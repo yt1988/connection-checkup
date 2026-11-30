@@ -1,6 +1,6 @@
 // The tools a checkup runs, in the order 1ms-shell's docs/checkup.md fixes: three phases (bandwidth last, so it
 // doesn't disturb the latency measurements), five report sections with their weights, and each tool's name in the
-// ten languages (the same wording as the 1ms.dog bar, from 1ms-shell's sites.js).
+// ten languages (the same wording as the 1ms.dog bar, from 1ms-shell's sites.js, except the home page: see below).
 //
 // Where a tool lives is announced by the page that frames it: <meta name="<id>" content="https://…"> (the shell
 // injects one per tool). DEFAULT_ORIGINS is only for development, where no shell is in front of the page.
@@ -33,7 +33,9 @@ export const NAMES = {
   ipv6: { en: "IPv6 Test", "zh-CN": "IPv6 测试", "zh-TW": "IPv6 測試", ja: "IPv6 テスト", ko: "IPv6 테스트", es: "Test de IPv6", fr: "Test IPv6", de: "IPv6-Test", pt: "Teste de IPv6", ru: "Тест IPv6" },
   dns: { en: "DNS Test", "zh-CN": "DNS 测试", "zh-TW": "DNS 測試", ja: "DNS テスト", ko: "DNS 테스트", es: "Test de DNS", fr: "Test DNS", de: "DNS-Test", pt: "Teste de DNS", ru: "Тест DNS" },
   unlock: { en: "Streaming & AI Unlock Check", "zh-CN": "流媒体/AI 解锁检测", "zh-TW": "串流/AI 解鎖檢測", ja: "動画配信/AI 解除チェック", ko: "스트리밍/AI 언락 체크", es: "Desbloqueo de streaming/IA", fr: "Déblocage streaming/IA", de: "Streaming-/KI-Unlock-Check", pt: "Desbloqueio de streaming/IA", ru: "Разблокировка стриминга/ИИ" },
-  home: { en: "1ms.dog", "zh-CN": "1ms.dog", "zh-TW": "1ms.dog", ja: "1ms.dog", ko: "1ms.dog", es: "1ms.dog", fr: "1ms.dog", de: "1ms.dog", pt: "1ms.dog", ru: "1ms.dog" },
+  // home is named by what it measures here: the bar's name for it is the brand itself, and a list of tests reads
+  // wrong with the site's own name among them (the page's intro and FAQ already call this step "service latency")
+  home: { en: "Service latency", "zh-CN": "服务延迟", "zh-TW": "服務延遲", ja: "サービス遅延", ko: "서비스 지연", es: "Latencia de servicios", fr: "Latence des services", de: "Dienste-Latenz", pt: "Latência de serviços", ru: "Задержка сервисов" },
   speed: { en: "Speed Test", "zh-CN": "网速测试", "zh-TW": "網速測試", ja: "スピードテスト", ko: "인터넷 속도 측정", es: "Test de velocidad", fr: "Test de débit", de: "Speedtest", pt: "Teste de velocidade", ru: "Тест скорости" },
 };
 export const LANGS_ALL = ["en", "zh-CN", "zh-TW", "ja", "ko", "es", "fr", "de", "pt", "ru"];
