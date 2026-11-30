@@ -28,7 +28,7 @@ test("every language page keeps the shell contract", async () => {
     assert.match(h, /<meta property="og:image" content="https:\/\/check\.1ms\.dog\/og\/[a-z-]+\.png">/, lang);
     assert.ok(!/manifest|serviceWorker/.test(h), lang + ": no manifest or service worker of our own");
     assert.ok(!/id="shareDlg"/.test(h), lang + ": no share dialog of its own");
-    // the tool names on the page are the bar's
+    // each tool's name in this page, as tools.mjs gives it (the bar's wording, except the home page's)
     for (const id of TOOLS) assert.ok(h.includes(`<span class="t-name">${nameOf(id, lang).replace(/&/g, "&amp;")}</span>`), `${lang}: ${id}'s name`);
   }
 });
