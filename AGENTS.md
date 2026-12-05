@@ -20,6 +20,7 @@ A number in the report that looks wrong is almost always the tool's number: chec
 | `src/share.mjs` | The report in a link (`/<lang>/r/<summary>#<full>`) and back |
 | `src/msreport.mjs` | What the page answers the shell's "report a problem" dialog with: one sentence, the run as JSON (IPs masked, under 6 KB), and the readings as one-tap picks |
 | `src/region.mjs` | Region names and flags. TW has a fixed name in every language and the `cn` flag (see the decisions) |
+| `src/dom.mjs` | Filling a slot: `Element.replaceChildren`, or the fallback for browsers that lack it (iOS 13, old Android WebView) |
 | `src/app.js` | The page: the runner, the message handling, the report, the share card. Bundled by esbuild |
 | `src/worker.js` | Preview titles and images for `/r/<summary>`. Anything else gets a bare 404 |
 | `src/i18n/*.mjs` | Every visible string in 10 languages: en, zh-CN, zh-TW, ja, ko, es, fr, de, pt, ru |

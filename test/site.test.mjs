@@ -77,6 +77,29 @@ test("every SVG the page draws at runtime names its namespace (Dark Reader reloa
   }
 });
 
+test("every slot still fills on a browser without replaceChildren (iOS 13, old Android WebView)", async () => {
+  const { replaceKids } = await import("../src/dom.mjs");
+  // an element as those browsers give it: no replaceChildren, textContent clears the children
+  const oldEl = () => {
+    const e = { kids: ["old"], _t: "old", appendChild(n) { this.kids.push(n); } };
+    Object.defineProperty(e, "textContent", { get() { return this._t; }, set(v) { this._t = v; this.kids = []; } });
+    return e;
+  };
+  const a = oldEl();
+  replaceKids(a, "new", "nodes");
+  assert.equal(a.textContent, "");
+  assert.deepEqual(a.kids, ["new", "nodes"]);
+  const b = oldEl();
+  replaceKids(b);
+  assert.deepEqual(b.kids, [], "no nodes clears the slot");
+  const modern = { calls: [], replaceChildren(...n) { this.calls.push(n); } };
+  replaceKids(modern, "new");
+  assert.deepEqual(modern.calls, [["new"]], "replaceChildren when the browser has it");
+  // the page goes through the helper, so no call site can reintroduce the old-browser throw
+  const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
+  assert.doesNotMatch(app, /\.replaceChildren\s*\(/, "app.js calls replaceKids()");
+});
+
 test("the root's language redirect keeps the path, so an English shared report opens in the visitor's language", async () => {
   const h = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(h, /location\.replace\(P\[l\]\+location\.pathname\.slice\(1\)\+location\.search\+location\.hash\)/);

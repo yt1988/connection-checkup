@@ -10,6 +10,7 @@ import { overall, crossFindings, keyStats, sectionFindings, sectionStats, topFin
 import { encodeSummary, decodeSummary, encodeFull, decodeFull, sharePath, summaryOf } from "./share.mjs";
 import { regionName } from "./region.mjs";
 import { msReport } from "./msreport.mjs";
+import { replaceKids } from "./dom.mjs";
 
 (function () {
   "use strict";
@@ -121,7 +122,7 @@ import { msReport } from "./msreport.mjs";
       S.results[id] = sanitize(d);
       setStatus(id, "done");
       c.querySelector("[data-head]").textContent = S.results[id].headline;
-      if (MOCK) { c.querySelector("[data-frame]").replaceChildren(); c.querySelector("[data-res]").innerHTML = resHTML(S.results[id]); }
+      if (MOCK) { replaceKids(c.querySelector("[data-frame]")); c.querySelector("[data-res]").innerHTML = resHTML(S.results[id]); }
       renderLive();
       done(id);
     } else if (d.type === "error") {
@@ -151,7 +152,7 @@ import { msReport } from "./msreport.mjs";
     const f = document.createElement("iframe");
     f.className = "t-frame"; f.src = embedURL(id); f.title = D.names[id]; f.referrerPolicy = "strict-origin-when-cross-origin";
     f.setAttribute("loading", "eager");
-    slot.replaceChildren(f);
+    replaceKids(slot, f);
     S.frames[id] = f;
   }
   let MOCKS = null;
@@ -183,7 +184,7 @@ import { msReport } from "./msreport.mjs";
   const ph = n => Array.from({ length: n }, () => `<li class="ph" aria-hidden="true">&nbsp;</li>`).join("");
   function reset() {
     for (const id of TOOLS) { S.status[id] = "wait"; delete S.results[id]; delete S.errors[id]; delete S.frames[id]; delete S.heights[id]; delete S.pct[id]; const c = card(id); c.dataset.st = "wait";
-      c.querySelector("[data-st-txt]").textContent = t("st_wait"); c.querySelector("[data-head]").textContent = ""; c.querySelector("[data-frame]").replaceChildren(); c.querySelector("[data-res]").replaceChildren(); c.querySelector("[data-err]").textContent = "";
+      c.querySelector("[data-st-txt]").textContent = t("st_wait"); c.querySelector("[data-head]").textContent = ""; replaceKids(c.querySelector("[data-frame]")); replaceKids(c.querySelector("[data-res]")); c.querySelector("[data-err]").textContent = "";
       toggleTool(id, false); const ch = chip(id); ch.dataset.st = "wait"; ch.querySelector("em").textContent = ""; }
     toggleTools(false);
     S.secSig = {};
@@ -195,7 +196,7 @@ import { msReport } from "./msreport.mjs";
     for (const k of ["Ipqs", "Unlock", "Down"]) { $("#k" + k).textContent = "–"; $("#k" + k + "S").textContent = ""; }
     $("#finds").innerHTML = ph(4);
     for (const s of SECTIONS) { const g = $("#sg-" + s.id); g.textContent = "–"; g.className = "sec-g"; delete g.dataset.g; $("#sh-" + s.id).className = "sec-head m"; $("#sh-" + s.id).textContent = t("st_wait");
-      $("#ss-" + s.id).replaceChildren(); $("#sf-" + s.id).innerHTML = ph(4); $("#sl-" + s.id).innerHTML = "&nbsp;"; }
+      replaceKids($("#ss-" + s.id)); $("#sf-" + s.id).innerHTML = ph(4); $("#sl-" + s.id).innerHTML = "&nbsp;"; }
     $("#toolsSum").textContent = "";
     $("#blocked").hidden = true;
   }
