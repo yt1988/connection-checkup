@@ -40,6 +40,13 @@ Where the code says it plainly, this only gives the reason.
 
 - **The summary in the path is short and carries the grades**, so the server can write a preview title and pick
   a per-grade image. The full report after `#` never reaches the server.
+- **The full link stays inside the shortener's 16384 characters** (1ms-link's limit; past it the shell silently
+  keeps the long URL, which chat apps cut off, and the preview image is never stored). A whole checkup measures
+  about 17.8 KB, and 6.7 KB of that is the tools' own result links — each tool's `path`, which who and unlock post
+  at over 1.8 KB each. So a report that would not fit drops those paths (`encodeFullForLink`): the shared page
+  then links each tool's headline to the tool's page instead of the tool's own result. Nothing else is dropped:
+  `facts` grade the report and the numbers and findings are what it shows. A run with enough findings to overflow
+  even then is shared as its summary alone.
 - **The card loses no words.**
   - The verdict shrinks to 34 px and then wraps, the key numbers wrap, and the section names wrap over two lines.
   - The card grows taller to hold them. It stays 1200 × 630, the preview size, when everything fits on one line
