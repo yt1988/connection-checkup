@@ -1,7 +1,7 @@
 // A report in a link, and back (src/share.mjs); the Worker's preview title (src/worker.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { encodeSummary, decodeSummary, encodeFull, decodeFull, sharePath, summaryOf, FORMAT } from "../src/share.mjs";
+import { encodeSummary, decodeSummary, encodeFull, encodeFullForLink, decodeFull, sharePath, summaryOf, FORMAT, LINK_MAX } from "../src/share.mjs";
 import { overall, keyStats } from "../src/report.mjs";
 import { titleParts } from "../src/worker.js";
 import en from "../src/i18n/en.mjs";
@@ -40,8 +40,36 @@ test("the full report round-trips through the fragment", () => {
   assert.equal(decodeFull(encodeFull({ v: 1 })), null);
 });
 
-test("share paths", () => {
-  assert.deepEqual(sharePath("/r/1~a~A~A~A~A~A~A~1~1-1~1~1"), { slug: "", code: "1~a~A~A~A~A~A~A~1~1-1~1~1" });
+test("a full report that would not fit a short link loses its tool paths, and nothing else", () => {
+  // what the live tools post: who's path alone is over 1.6 KB, the eight together about 6 KB of a ~13 KB report
+  const pad = (n, c = "A") => "/zh-cn/r/2." + c.repeat(n);
+  const r = (path) => ({ path, grade: "B", score: 80, headline: "标题".repeat(20),
+    stats: [1, 2, 3, 4].map(i => ({ label: "项目" + i, value: "数值" + i })),
+    findings: [1, 2, 3, 4].map(i => ({ level: "bad", text: "发现项" + i + "。".repeat(40) })), facts: { problems: 7 } });
+  const sizes = { who: 1644, unlock: 1844, egress: 1078, dns: 725, home: 515, ipqs: 207, speed: 43, ipv6: 204 };
+  const rep = { v: 1, ts: 1, lang: "zh-CN", tools: Object.fromEntries(Object.entries(sizes).map(([id, n]) => [id, r(pad(n, "q"))])), missing: {} };
+  assert.ok(encodeFull(rep).length > LINK_MAX, "the report as it posts is over the cap: " + encodeFull(rep).length);
+  const frag = encodeFullForLink(rep);
+  assert.ok(frag.length <= LINK_MAX, frag.length + " characters");
+  const back = decodeFull(frag);
+  assert.ok(back, "the link still decodes");
+  for (const id of Object.keys(rep.tools)) {
+    assert.equal(back.tools[id].path, "", id + ": no tool path in a link that had to shrink");
+    assert.equal(back.tools[id].headline, rep.tools[id].headline, id + ": headline");
+    assert.deepEqual(back.tools[id].stats, rep.tools[id].stats, id + ": numbers");
+    assert.deepEqual(back.tools[id].findings, rep.tools[id].findings, id + ": findings");
+    assert.deepEqual(back.tools[id].facts, { problems: 7 }, id + ": facts");
+  }
+  assert.deepEqual(back.missing, {}, "the rest of the report is untouched");
+  // a report that fits keeps its paths as they are
+  const small = { v: 1, ts: 1, lang: "zh-CN", tools: { who: r("/zh-cn/r/2.x") }, missing: {} };
+  assert.equal(encodeFullForLink(small), encodeFull(small));
+  // still too long once the paths are gone: no fragment at all, so the link is the summary alone (the page says the
+  // details weren't included). The facts never go: they grade the report.
+  assert.equal(encodeFullForLink(rep, 3000), "", "a report that cannot fit is shared as its summary");
+});
+
+test("share paths", () => {  assert.deepEqual(sharePath("/r/1~a~A~A~A~A~A~A~1~1-1~1~1"), { slug: "", code: "1~a~A~A~A~A~A~A~1~1-1~1~1" });
   assert.deepEqual(sharePath("/zh-cn/r/1~a~A+~~~~~~~~~/"), { slug: "zh-cn", code: "1~a~A+~~~~~~~~~" });
   assert.equal(sharePath("/zh-cn/"), null);
   assert.equal(sharePath("/zh-cn/r/"), null);

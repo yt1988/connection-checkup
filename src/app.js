@@ -7,7 +7,7 @@
 // would skew the measurements). Strings: window.L1MS. ?mock=1 feeds the page the sample results in test/fixtures.
 import { TOOLS, PHASES, SECTIONS, PHASE_TIMEOUT, DEFAULT_ORIGINS } from "./tools.mjs";
 import { overall, crossFindings, keyStats, sectionFindings, sectionStats, topFindings, gradeTier, gradeLevel, gradeKey } from "./report.mjs";
-import { encodeSummary, decodeSummary, encodeFull, decodeFull, sharePath, summaryOf } from "./share.mjs";
+import { encodeSummary, decodeSummary, encodeFullForLink, decodeFull, sharePath, summaryOf } from "./share.mjs";
 import { regionName } from "./region.mjs";
 import { msReport } from "./msreport.mjs";
 import { replaceKids } from "./dom.mjs";
@@ -396,7 +396,10 @@ import { replaceKids } from "./dom.mjs";
   // The link: the summary in the path (the grades and key numbers, for the preview title), the whole report after
   // the # (never sent to the server). The card: the overall grade, the five sections, the top findings.
   const detail = () => { const keys = keyStats(LAST.tools), p = [`${t("app_name")} ${OV.grade || "–"}`]; if (OV.sections.ipqs.grade) p.push(`${t("k_ipqs")} ${OV.sections.ipqs.grade}`); if (keys.unlock) p.push(`${t("k_unlock")} ${keys.unlock.works}/${keys.unlock.total}`); if (keys.down != null) p.push(`${t("k_down")} ${mbps(keys.down)} Mbps`); return p.join(" · "); };
-  const shareLink = () => location.origin + D.paths[D.lang] + "r/" + encodeSummary(summaryOf(LAST, OV, keyStats(LAST.tools))) + "#" + encodeFull(LAST);
+  // under 1ms-link's 16384 characters, so the short link (and with it the preview image) is always made: see
+  // encodeFullForLink for what a link that would not fit leaves out
+  const shareLink = () => { const f = encodeFullForLink(LAST);
+    return location.origin + D.paths[D.lang] + "r/" + encodeSummary(summaryOf(LAST, OV, keyStats(LAST.tools))) + (f ? "#" + f : ""); };
   // 1200 wide and 630 tall when everything fits on one line each, the link preview's own size, so the stored preview
   // (share v2) is this card unscaled: the overall grade and the five section grades are the largest things on it, the
   // findings stay on the page. No word is lost to "…" (1ms-shell docs/tool-contract.md, "Share card"): the verdict,

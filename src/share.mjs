@@ -56,6 +56,20 @@ export function decodeFull(frag) {
   } catch (e) { return null; }
 }
 
+// The full report as a share link carries it, inside 1ms-link's 16384 characters (the shell's share dialog keeps the
+// long link when the shortener refuses it, and chat apps cut a 17 KB URL, so the preview image is lost too). The
+// tools' own result links are most of it — who posts over 1.6 KB of path, the eight about 6 KB of a ~13 KB report —
+// so they are what goes: a shared report links to each tool's home instead. Nothing else is dropped, because the
+// facts grade the report and the findings and numbers are what it shows; a report still too long is shared as its
+// summary alone, which the page already says ("the details weren't included").
+export const LINK_MAX = 15000;   // the fragment: the origin, the language folder and the summary take about 150 more
+export function encodeFullForLink(report, max = LINK_MAX) {
+  const frag = encodeFull(report);
+  if (frag.length <= max || !report || typeof report.tools !== "object" || !report.tools) return frag;
+  const noPath = encodeFull({ ...report, tools: Object.fromEntries(Object.entries(report.tools).map(([id, r]) => [id, r && typeof r === "object" ? { ...r, path: "" } : r])) });
+  return noPath.length <= max ? noPath : "";
+}
+
 // /r/<summary> or /<lang folder>/r/<summary> → { slug, code }, or null
 export function sharePath(pathname) {
   const m = /^\/(?:([a-z]{2}(?:-[a-z]{2})?)\/)?r\/([0-9A-Za-z~+._-]+)\/?$/.exec(pathname);
